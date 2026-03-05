@@ -1,0 +1,88 @@
+;
+; CamBDrv.inf
+;
+
+[Version]
+Signature="$Windows NT$"
+Class=VirtualVolumes
+ClassGuid={C8C38BE4-2CC6-4054-9589-53D0A41C735E}
+Provider=%MSFTUMDF%
+CatalogFile=WUDF.cat
+DriverVer=03/25/2005,0.0.0.1
+
+[Manufacturer]
+%MSFTUMDF%=Microsoft,NT$ARCH$
+
+[Microsoft.NT$ARCH$]
+%DeviceName%=MyDevice_Install, VirtualVolumes\Volume0
+
+[ClassInstall32]
+AddReg=VirtualVolumesClass_RegistryAdd
+
+[VirtualVolumesClass_RegistryAdd]
+HKR,,,,%ClassName%
+HKR,,Icon,,"-10"
+HKR,,NoDisplayClass,,1
+
+[SourceDisksFiles]
+CamBDrv.dll=1
+WudfUpdate_$UMDFCOINSTALLERVERSION$.dll=1
+
+[SourceDisksNames]
+1 = %MediaDescription%
+
+; =================== UMDF Device ==================================
+
+[MyDevice_Install.NT]
+CopyFiles=UMDriverCopy
+
+[MyDevice_Install.NT.hw]
+
+[MyDevice_Install.NT.Services]
+AddService=WUDFRd,0x000001fa,WUDFRD_ServiceInstall
+
+[MyDevice_Install.NT.CoInstallers]
+CopyFiles=CoInstallers_CopyFiles
+AddReg=CoInstallers_AddReg
+
+[MyDevice_Install.NT.Wdf]
+UmdfService=CamBDrv,CamBDrv_Install
+UmdfServiceOrder=CamBDrv
+UmdfImpersonationLevel=Impersonation
+
+[CamBDrv_Install]
+UmdfLibraryVersion=$UMDFVERSION$ 
+ServiceBinary=%12%\UMDF\CamBDrv.dll
+DriverCLSID={3089AEFF-63CC-485B-8904-ED3E22D4433A}
+
+[WUDFRD_ServiceInstall]
+DisplayName = %WudfRdDisplayName%
+ServiceType = 1
+StartType = 3
+ErrorControl = 1
+ServiceBinary = %12%\WUDFRd.sys
+LoadOrderGroup = Base
+
+
+[CoInstallers_CopyFiles]
+WudfUpdate_$UMDFCOINSTALLERVERSION$.dll
+
+[CoInstallers_AddReg]
+HKR,,CoInstallers32,0x00010000,"WUDFUpdate_$UMDFCOINSTALLERVERSION$.dll"
+
+[DestinationDirs]
+UMDriverCopy=12,UMDF ; copy to driversMdf
+CoInstallers_CopyFiles=11
+
+[UMDriverCopy]
+CamBDrv.dll
+
+; =================== Generic ==================================
+
+[Strings]
+MSFTUMDF="Microsoft Internal (WDF:UMDF)"
+ManufacturerName="Microsoft"
+ClassName="Virtual Volumes"
+MediaDescription="Microsoft Virtual Volumes Driver Installation Media"
+WudfRdDisplayName="Windows Driver Foundation - User-mode Driver Framework Reflector"
+DeviceName="Microsoft Virtual Volume"

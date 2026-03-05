@@ -1,0 +1,143 @@
+;/*++
+;
+;Copyright (c) 2013 Techrion Software Limited All rights Reserved
+;
+;Module Name:
+;
+;    filter.INF
+;
+;Abstract:
+;    INF file for installing the Image class upper filter driver
+;
+;--*/
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Image
+ClassGuid   = {6bdd1fc6-810f-11d0-bec7-08002be2092f}
+Provider    = %TECHRION%
+DriverVer   = 09/17/2013,1.00.0000
+CatalogFile = filter.cat
+
+;*****************************************
+; Techrion Filter Install Section
+;*****************************************  
+ 
+[Manufacturer]
+%TECHRION%=Microsoft,NT$ARCH$
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+; For XP and later
+[Microsoft.NT$ARCH$]
+%wcsFilter.DeviceDesc%=TechrionFilter, {6bdd1fc6-810f-11d0-bec7-08002be2092f}\wcsFilter
+
+[TechrionFilter.NT]  
+CopyFiles=TechrionFilter.NT.Copy
+
+[TechrionFilter.NT.Copy]
+filter.sys
+
+[TechrionFilter.NT.HW]
+AddReg = TechrionFilter.NT.HW.AddReg
+
+[TechrionFilter.NT.HW.AddReg]
+HKLM, System\CurrentControlSet\Control\Class\{6bdd1fc6-810f-11d0-bec7-08002be2092f}, UpperFilters, 0x00010008, "wcsFilter"
+;HKR,,"UpperFilters",0x00010008,"wcsFilter"
+;HKR,,"UpperFilters",0x00010000,"wcsFilter"
+
+[TechrionFilter.NT.HW.DelReg]
+HKLM, System\CurrentControlSet\Control\Class\{6bdd1fc6-810f-11d0-bec7-08002be2092f}, UpperFilters, 0x00018002, "wcsFilter"
+
+;*****************************************
+; Techrion Filter Service Section
+;*****************************************
+
+[TechrionFilter.NT.Services]
+;Do not specify SPSVCINST_ASSOCSERVICE on filter drivers. 
+AddService      = wcsFilter,, filter_Service_Inst 
+
+[filter_Service_Inst]
+DisplayName     = %wcsFilter.SvcDesc%                            
+ServiceType     = 1                  ; SERVICE_KERNEL_DRIVER
+StartType       = 3                  ; SERVICE_DEMAND_START
+ErrorControl    = 1                  ; SERVICE_ERROR_NORMAL
+ServiceBinary   = %12%\filter.sys    
+
+
+;*****************************************
+; Default Installation/Uninstallation   
+;*****************************************
+
+[DefaultInstall]
+OptionDesc = %DefaultInstallationDesc%
+CopyFiles = TechrionFilter.NT.Copy
+AddReg = TechrionFilter.NT.HW.AddReg
+
+[DefaultUninstall]
+OptionDesc = %DefaultUninstallationDesc%
+DelFiles   = TechrionFilter.NT.Copy
+DelReg     = TechrionFilter.NT.HW.DelReg
+
+[DefaultInstall.Services]
+AddService = wcsFilter,, filter_Service_Inst
+
+[DefaultUninstall.Services]
+DelService = wcsFilter,0x200      ;0x200 flag ensures service is stopped before deleting
+
+;*************************
+; Source file information
+;*************************
+
+[SourceDisksNames]
+1 = %DiskId1%,,,""
+
+[SourceDisksFiles]
+filter.sys          = 1,,
+
+;
+;--- Techrion Filter Coinstaller installation ------
+;
+[DestinationDirs]
+;ImageClassInstallerCopyFiles      = 11
+TechrionFilter_CoInstaller_CopyFiles = 11
+
+[TechrionFilter.NT.CoInstallers]
+AddReg          = TechrionFilter_CoInstaller_AddReg
+CopyFiles       = TechrionFilter_CoInstaller_CopyFiles
+
+[TechrionFilter_CoInstaller_AddReg]
+HKR,,CoInstallers32,0x00010000, "WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll,WdfCoInstaller"
+;HKR,,CoInstallers32,0x00010000, "WdfCoinstaller01009.dll,WdfCoInstaller"
+;HKLM, System\CurrentControlSet\Control\Class\{6bdd1fc6-810f-11d0-bec7-08002be2092f}, CoInstallers32, 0x00010000, "WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll,WdfCoInstaller"
+
+[TechrionFilter_CoInstaller_CopyFiles]
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll
+;WdfCoinstaller01009.dll
+
+[SourceDisksFiles]
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll=1 ; make sure the number matches with SourceDisksNames
+;WdfCoinstaller01009.dll=1
+
+[TechrionFilter.NT.Wdf]
+KmdfService              = wcsFilter, Filter_wdfsect
+
+[Filter_wdfsect]
+KmdfLibraryVersion       = $KMDFVERSION$
+
+[wdffeatured_wdfsect]
+KmdfLibraryVersion       = $KMDFVERSION$
+
+[Strings]
+SPSVCINST_ASSOCSERVICE   = 0x00000002
+TECHRION                 = "Techrion Software Limited"
+;Mfr                      = "Techrion"
+ClassName                = "Image"
+DiskId1                  = "Techrion Upper Level Image Class Filter Installation Disk #1"
+wcsFilter.DeviceDesc     = "Techrion Upper Level Image Class Filter Driver"
+wcsFilter.SvcDesc        = "Techrion Upper Level Image Class Filter Driver Service"
+DefaultInstallationDesc   = "Install Techrion Filter Driver"
+DefaultUninstallationDesc = "Uninstall Techrion Filter Driver"
+
+

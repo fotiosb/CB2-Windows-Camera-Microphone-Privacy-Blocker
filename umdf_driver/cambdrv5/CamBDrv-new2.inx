@@ -1,0 +1,86 @@
+;
+; CamBDrv.inf
+;
+
+[Version]
+Signature="$Windows NT$"
+Class=VirtualVolumes
+ClassGuid={C8C38BE4-2CC6-4054-9589-53D0A41C735E}
+Provider=%MSFTUMDF%
+CatalogFile=WUDF.cat
+DriverVer=03/25/2005,0.0.0.1
+
+[Manufacturer]
+%MSFTUMDF%=Microsoft,NT$ARCH$
+
+[Microsoft.NT$ARCH$]
+%DeviceName%=CamBDrv_Install,VirtualVolumes\Volume0
+
+[ClassInstall32]
+AddReg=SampleClass_RegistryAdd
+
+[SampleClass_RegistryAdd]
+HKR,,,,%ClassName%
+HKR,,Icon,,"-10"
+HKR,,NoDisplayClass,,1
+
+[SourceDisksFiles]
+CamBDrv.dll=1
+WudfUpdate_$UMDFCOINSTALLERVERSION$.dll=1
+
+[SourceDisksNames]
+1 = %MediaDescription%
+
+; =================== UMDF Device ==================================
+
+[CamBDrv_Install.NT]
+CopyFiles=UMDriverCopy
+
+[CamBDrv_Install.NT.hw]
+
+[CamBDrv_Install.NT.Services]
+AddService=WUDFRd,0x000001fa,WUDFRD_ServiceInstall
+
+[CamBDrv_Install.NT.CoInstallers]
+CopyFiles=CoInstallers_CopyFiles
+AddReg=CoInstallers_AddReg
+
+[CamBDrv_Install.NT.Wdf]
+UmdfService=UMDFSkeleton,UMDFSkeleton_Install
+UmdfServiceOrder=UMDFSkeleton
+UmdfImpersonationLevel=Impersonation
+
+[UMDFSkeleton_Install]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary=%12%\UMDF\CamBDrv.dll
+DriverCLSID={A3A3641B-6E97-4062-8337-460AA1017E73}
+
+[WUDFRD_ServiceInstall]
+DisplayName = %WudfRdDisplayName%
+ServiceType = 1
+StartType = 3
+ErrorControl = 1
+ServiceBinary = %12%\WUDFRd.sys
+LoadOrderGroup = Base
+
+[CoInstallers_CopyFiles]
+WudfUpdate_$UMDFCOINSTALLERVERSION$.dll
+
+[CoInstallers_AddReg]
+HKR,,CoInstallers32,0x00010000,"WUDFUpdate_$UMDFCOINSTALLERVERSION$.dll"
+
+[DestinationDirs]
+UMDriverCopy=12,UMDF ; copy to driversMdf
+CoInstallers_CopyFiles=11
+
+[UMDriverCopy]
+CamBDrv.dll
+
+; =================== Generic ==================================
+
+[Strings]
+MSFTUMDF="Microsoft Internal (WDF:UMDF)"
+ClassName="Virtual Volumes"
+MediaDescription="Microsoft Sample Driver Installation Media"
+WudfRdDisplayName="Windows Driver Foundation - User-mode Driver Framework Reflector"
+DeviceName="Microsoft Virtual Volume"
